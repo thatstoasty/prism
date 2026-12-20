@@ -18,13 +18,13 @@ def _zsh_escape(s: StringSpan, mut writer: Some[Writer]):
         s: The string to escape.
         writer: A Writer to write the escaped string to.
     """
-    comptime QUOTE = Codepoint.ord("'")
+    comptime QUOTE = Codepoint("'")
     comptime ESCAPED_QUOTE = "'\\''"
-    comptime COLON = Codepoint.ord(":")
+    comptime COLON = Codepoint(":")
     comptime ESCAPED_COLON = "\\:"
-    comptime LEFT_BRACKET = Codepoint.ord("[")
+    comptime LEFT_BRACKET = Codepoint("[")
     comptime ESCAPED_LEFT_BRACKET = "\\["
-    comptime RIGHT_BRACKET = Codepoint.ord("]")
+    comptime RIGHT_BRACKET = Codepoint("]")
     comptime ESCAPED_RIGHT_BRACKET = "\\]"
     for c in s.codepoints():
         if c == QUOTE:

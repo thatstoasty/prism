@@ -1,5 +1,4 @@
-from std.io.io import _fdopen
-from std.sys import argv, stdin
+from std.sys import argv
 
 
 def parse_args_from_command_line(args: Span[StaticString, ImmStaticOrigin]) -> List[String]:
@@ -80,4 +79,4 @@ def read_args_from_stdin() raises -> List[String]:
     Returns:
         The arguments read from stdin as a list of strings.
     """
-    return parse_args_from_stdin(_fdopen["r"](stdin).readline())
+    return parse_args_from_stdin(input())

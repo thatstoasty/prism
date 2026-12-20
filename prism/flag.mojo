@@ -10,7 +10,7 @@ comptime FlagActionFn = def (String) raises thin -> None
 
 
 # Flag Group annotations
-__enum Annotation(ImplicitlyCopyable, Writable, Equatable, Hashable):
+enum Annotation(ImplicitlyCopyable, Writable, Equatable, Hashable):
     """An annotation for a flag or a group of flags."""
 
     # Individual flag annotations
@@ -193,7 +193,7 @@ struct Flag(Copyable, Writable):
             ")",
         )
 
-    def set(mut self, value: ImmStringSpan) -> None:
+    def set(mut self, value: StringSpan) -> None:
         """Sets the value of the flag.
 
         Args:
@@ -246,10 +246,10 @@ struct Flag(Copyable, Writable):
 
     @staticmethod
     def new[T: AnyType, *, value_separator: StaticString = ""](
-        name: ImmStringSpan,
-        usage: ImmStringSpan,
+        name: StringSpan,
+        usage: StringSpan,
         *,
-        shorthand: ImmStringSpan = "",
+        shorthand: StringSpan = "",
         var default: Optional[T] = None,
         environment_variable: Optional[String] = None,
         action: Optional[FlagActionFn] = None,

@@ -45,7 +45,6 @@ struct ArgSet(Boolable, Copyable, Sized, Writable, Iterable):
     def __len__(self) -> Int:
         return len(self.values)
 
-    @__unsafe_nested_origins_read_only
     @always_inline
     def __getitem__(
         ref self, idx: Int, /
@@ -71,7 +70,7 @@ struct ArgSet(Boolable, Copyable, Sized, Writable, Iterable):
         """
         writer.write(self.values)
 
-    def lookup(ref self, name: ImmStringSpan) -> Optional[Pointer[Arg, origin_of(self.args)]]:
+    def lookup(ref self, name: StringSpan) -> Optional[Pointer[Arg, origin_of(self.args)]]:
         """Returns a pointer to the declared argument with the given name.
 
         Args:
@@ -86,7 +85,7 @@ struct ArgSet(Boolable, Copyable, Sized, Writable, Iterable):
 
         return None
 
-    def get[T: AnyType](self, name: ImmStringSpan) raises -> Optional[T]:
+    def get[T: AnyType](self, name: StringSpan) raises -> Optional[T]:
         """Returns the value of a declared argument as a `T`.
 
         Parameters:
@@ -119,7 +118,7 @@ struct ArgSet(Boolable, Copyable, Sized, Writable, Iterable):
 
         return T.from_value(result.value())
 
-    def require[T: AnyType](self, name: ImmStringSpan) raises -> T:
+    def require[T: AnyType](self, name: StringSpan) raises -> T:
         """Returns the value of a declared argument as a `T`, raising where `get` would return
         `None`.
 

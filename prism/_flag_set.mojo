@@ -20,7 +20,7 @@ comptime FlagVisitorRaisingFn = def (Flag) raises thin -> None
 """Function perform some action while visiting all flags. Can raise."""
 
 
-__enum ParserState(ImplicitlyCopyable):
+enum ParserState(ImplicitlyCopyable):
     """State of the parser when parsing flags from the command line."""
 
     case FIND_FLAG
@@ -159,7 +159,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
         """
         writer.write(self.flags)
 
-    def set_annotation[annotation: Annotation](mut self, name: ImmStringSpan, var value: String) raises -> None:
+    def set_annotation[annotation: Annotation](mut self, name: StringSpan, var value: String) raises -> None:
         """Sets an annotation for a flag.
 
         Parameters:
@@ -325,7 +325,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
             except e:
                 raise Error(t"Invalid value for flag `--{flag.name}`: {e}")
 
-    def _index(self, name: ImmStringSpan) -> Int:
+    def _index(self, name: StringSpan) -> Int:
         """Returns the index of the flag with the given name.
 
         Args:
@@ -342,7 +342,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
                 return i
         return -1
 
-    def _shorthand_index(self, shorthand: ImmStringSpan) -> Int:
+    def _shorthand_index(self, shorthand: StringSpan) -> Int:
         """Returns the index of the flag with the given shorthand.
 
         Args:
@@ -368,7 +368,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
                 longest = max(longest, flag.shorthand.count_codepoints())
         return longest
 
-    def lookup(ref self, name: ImmStringSpan) -> Optional[Pointer[Flag, origin_of(self.flags)]]:
+    def lookup(ref self, name: StringSpan) -> Optional[Pointer[Flag, origin_of(self.flags)]]:
         """Returns an mutable or immutable Pointer to a Flag with the given name.
         Mutable if FlagSet is mutable, immutable if FlagSet is immutable.
 
@@ -384,7 +384,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
 
         return None
 
-    def lookup[T: AnyType](ref self, name: ImmStringSpan) -> Optional[Pointer[Flag, origin_of(self.flags)]]:
+    def lookup[T: AnyType](ref self, name: StringSpan) -> Optional[Pointer[Flag, origin_of(self.flags)]]:
         """Returns an mutable or immutable Pointer to a Flag with the given name.
         Mutable if FlagSet is mutable, immutable if FlagSet is immutable.
 
@@ -405,7 +405,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
 
         return None
 
-    def lookup_shorthand(ref self, name: ImmStringSpan) -> Optional[Pointer[Flag, origin_of(self.flags)]]:
+    def lookup_shorthand(ref self, name: StringSpan) -> Optional[Pointer[Flag, origin_of(self.flags)]]:
         """Returns an mutable or immutable Pointer to a Flag with the given name.
         Mutable if FlagSet is mutable, immutable if FlagSet is immutable.
 
@@ -421,7 +421,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
 
         return None
 
-    def lookup_shorthand[T: AnyType](ref self, name: ImmStringSpan) -> Optional[Pointer[Flag, origin_of(self.flags)]]:
+    def lookup_shorthand[T: AnyType](ref self, name: StringSpan) -> Optional[Pointer[Flag, origin_of(self.flags)]]:
         """Returns an mutable or immutable Pointer to a Flag with the given name.
         Mutable if FlagSet is mutable, immutable if FlagSet is immutable.
 
@@ -442,7 +442,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
 
         return None
 
-    def lookup_name(self, shorthand: ImmStringSpan) -> Optional[String]:
+    def lookup_name(self, shorthand: StringSpan) -> Optional[String]:
         """Returns the name of a flag given its shorthand.
 
         Args:
@@ -553,7 +553,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
         validate_one_required_flag_group(one_required_group_status)
         validate_mutually_exclusive_flag_group(mutually_exclusive_group_status)
 
-    def get[T: AnyType](self, name: ImmStringSpan) raises -> Optional[T]:
+    def get[T: AnyType](self, name: StringSpan) raises -> Optional[T]:
         """Returns the value of a flag as a `T`. If it isn't set, then return the default value.
 
         Parameters:
@@ -588,7 +588,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
             return T.from_value(found.default.value())
         return None
 
-    def require[T: AnyType](self, name: ImmStringSpan) raises -> T:
+    def require[T: AnyType](self, name: StringSpan) raises -> T:
         """Returns the value of a flag as a `T`, raising where `get` would return `None`.
 
         ```mojo

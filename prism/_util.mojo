@@ -22,7 +22,7 @@ def panic(message: Some[Writable], code: Int = 1) -> None:
     exit(code)
 
 
-def string_to_bool(value: ImmStringSpan) raises -> Bool:
+def string_to_bool(value: StringSpan) raises -> Bool:
     """Converts a string to a boolean.
 
     Accepts the same spellings as Go's `strconv.ParseBool`, which is what most CLI tooling uses:

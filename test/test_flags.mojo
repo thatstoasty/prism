@@ -86,7 +86,7 @@ struct _Alpha(FromValue, ToValue, ImplicitlyCopyable, Movable):
     var v: Int
 
     @staticmethod
-    def from_value(value: ImmStringSpan) raises -> Self:
+    def from_value(value: StringSpan) raises -> Self:
         return Self(atol(value))
 
     def to_value(self) -> String:
@@ -100,7 +100,7 @@ struct _Beta(FromValue, ToValue, ImplicitlyCopyable, Movable):
     var v: Int
 
     @staticmethod
-    def from_value(value: ImmStringSpan) raises -> Self:
+    def from_value(value: StringSpan) raises -> Self:
         return Self(atol(value))
 
     def to_value(self) -> String:
@@ -154,7 +154,7 @@ def test_unsigned_rejects_negative() raises:
 
 
 def test_widest_unsigned_accepts_zero() raises:
-    # The range check compares in a width that holds the bound: `UInt64.MAX` does not fit in a
+    # The range check compares in a width that holds the bound: `UInt64.max` does not fit in a
     # signed Int, and converting it wrapped to -1, which rejected every value including 0.
     var flags: List[Flag] = [
         Flag.new[UInt64](name="a", usage="u"),

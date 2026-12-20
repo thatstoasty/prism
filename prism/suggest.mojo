@@ -231,8 +231,7 @@ def flag_from_error(error: Error) -> Optional[String]:
         The flag name, or `None` if the error was not an unknown-flag error.
     """
     var error_str = String(error)
-    var index = error_str.find(UNKNOWN_FLAG_ERROR)
-    if index == -1:
+    guard case .some(index) = error_str.find(UNKNOWN_FLAG_ERROR) else:
         return None
 
     return String(error_str[byte = index + UNKNOWN_FLAG_ERROR.byte_length() :])

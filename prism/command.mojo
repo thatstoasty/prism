@@ -42,7 +42,7 @@ comptime RaisingParentVisitorFn = def (Command) raises -> None
 """The function for visiting parents of a command."""
 
 
-def _parse_command(command: Command, arg: ImmStringSpan) -> Optional[ArcPointer[Command]]:
+def _parse_command(command: Command, arg: StringSpan) -> Optional[ArcPointer[Command]]:
     """Traverses the command tree to find the command that matches the given argument.
 
     Args:
@@ -52,7 +52,7 @@ def _parse_command(command: Command, arg: ImmStringSpan) -> Optional[ArcPointer[
     Returns:
         The command that matches the argument.
     """
-    def contains_arg(aliases: List[String], arg: ImmStringSpan) -> Bool:
+    def contains_arg(aliases: List[String], arg: StringSpan) -> Bool:
         for name in aliases:
             if name == arg:
                 return True
@@ -101,7 +101,7 @@ def _visible_flags(path: List[ArcPointer[Command]]) -> FlagSet:
     return flags^
 
 
-def _flag_consumes_next(flags: FlagSet, arg: ImmStringSpan) -> Bool:
+def _flag_consumes_next(flags: FlagSet, arg: StringSpan) -> Bool:
     """Reports whether a flag argument also consumes the argument that follows it as its value.
 
     Args:
@@ -228,7 +228,7 @@ def _with_usage_hint(command: Command, error: Error) -> Error:
     return Error(t"{error}\n\nRun '{command.full_name()} --help' for usage.")
 
 
-def _unknown_command_error(command: Command, name: ImmStringSpan) -> Error:
+def _unknown_command_error(command: Command, name: StringSpan) -> Error:
     """Builds the error reported when an argument does not name any of a command's subcommands.
 
     Args:
