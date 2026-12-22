@@ -1,3 +1,4 @@
+from harness import run_suite
 from prism.arg import _argument_order_problem
 from prism.args import arbitrary_args, exact_args, match_all, maximum_n_args, minimum_n_args, no_args, range_args
 from prism.opt_type import OptType

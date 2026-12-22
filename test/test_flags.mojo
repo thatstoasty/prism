@@ -1,3 +1,4 @@
+from harness import run_suite
 from prism.flag import Flag
 from prism.opt_type import OptType
 from prism.suggest import flag_from_error, suggest_flag
