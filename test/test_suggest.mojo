@@ -1,8 +1,9 @@
-from std import testing
+from harness import run_suite
+from prism._util import UNKNOWN_FLAG_ERROR
 from prism.flag import Flag
 from prism.opt_type import OptType
 from prism.suggest import flag_from_error, jaro_distance, jaro_winkler, suggest_flag, suggest_name
-from prism._util import UNKNOWN_FLAG_ERROR
+from std import testing
 from std.testing import TestSuite
 
 
@@ -238,4 +239,4 @@ def test_suggest_flag_ignores_shorthands_for_multi_character_input() raises:
 
 
 def main() raises:
-    TestSuite.discover_tests[__functions_in_module()]().run()
+    run_suite(TestSuite.discover_tests[__functions_in_module()]())

@@ -1,16 +1,16 @@
 """Flags, their types, and the annotations used to group them."""
+from prism._util import _to_opt_string
+from prism.opt_type import OptType
+from prism.value import SIMD, Bool, FromValue, List, ParseCheckFn, String, ToValue, _parse_check
 from std.hash import Hasher
 
-from prism.opt_type import OptType
-from prism._util import _to_opt_string
-from prism.value import FromValue, ParseCheckFn, ToValue, String, Bool, SIMD, List, _parse_check
 
-comptime FlagActionFn = def (String) raises thin -> None
+comptime FlagActionFn = def(String) raises thin -> None
 """The type of a function that runs after a flag has been processed."""
 
 
 # Flag Group annotations
-enum Annotation(ImplicitlyCopyable, Writable, Equatable, Hashable):
+enum Annotation(Equatable, Hashable, ImplicitlyCopyable, Writable):
     """An annotation for a flag or a group of flags."""
 
     # Individual flag annotations
@@ -181,7 +181,12 @@ struct Flag(Copyable, Writable):
         if self.shorthand != "":
             writer.write(", shorthand=", self.shorthand)
         writer.write(
-            ", usage=", self.usage, ", value=", self.value, ", default=", self.default,
+            ", usage=",
+            self.usage,
+            ", value=",
+            self.value,
+            ", default=",
+            self.default,
             ", type=",
             self.type,
             ", changed=",
@@ -202,9 +207,7 @@ struct Flag(Copyable, Writable):
         self.value = String(value)
         self.changed = True
 
-    def get_with_transform[
-        T: ImplicitlyCopyable, //, transform: def (value: StringSpan) thin -> T
-    ](self) -> Optional[T]:
+    def get_with_transform[T: ImplicitlyCopyable, //, transform: def(value: StringSpan) thin -> T](self) -> Optional[T]:
         """Returns the value of the flag with a transformation applied to it.
 
         Parameters:
@@ -245,7 +248,9 @@ struct Flag(Copyable, Writable):
         return names^
 
     @staticmethod
-    def new[T: AnyType, *, value_separator: StaticString = ""](
+    def new[
+        T: AnyType, *, value_separator: StaticString = ""
+    ](
         name: StringSpan,
         usage: StringSpan,
         *,
@@ -287,11 +292,8 @@ struct Flag(Copyable, Writable):
         """
         comptime base_type = reflect[T].base_name()
         comptime assert conforms_to(T, ToValue), t"`T` must conform to `ToValue`. {reflect[T].name()} does not."
-        comptime assert (
-            not value_separator or base_type == "List" or base_type == "Array"
-        ), String(
-            t"`value_separator` splits a value into list elements, but {reflect[T].name()} is not a "
-            t"list or array."
+        comptime assert not value_separator or base_type == "List" or base_type == "Array", String(
+            t"`value_separator` splits a value into list elements, but {reflect[T].name()} is not a list or array."
         )
         comptime opt_type = OptType(reflect[T].name())
         return Self(

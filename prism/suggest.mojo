@@ -1,8 +1,8 @@
 """Fuzzy matching used to suggest a flag or subcommand after a typo."""
 
-from std.math import math
-from prism.flag import Flag
 from prism._util import UNKNOWN_FLAG_ERROR
+from prism.flag import Flag
+from std.math import math
 
 
 comptime SUGGESTION_THRESHOLD = 0.6
@@ -89,9 +89,7 @@ def _jaro_distance(a: StringSpan, a_offsets: List[Int], b: StringSpan, b_offsets
         j += 1
 
     transpositions /= 2.0
-    return (
-        (matches / Float64(a_count)) + (matches / Float64(b_count)) + ((matches - transpositions) / matches)
-    ) / 3.0
+    return ((matches / Float64(a_count)) + (matches / Float64(b_count)) + ((matches - transpositions) / matches)) / 3.0
 
 
 def jaro_distance(a: StringSpan, b: StringSpan) -> Float64:
@@ -175,7 +173,9 @@ def suggest_name[origin: ImmOrigin, //](candidates: Span[String, origin], name: 
     return suggestion^
 
 
-def suggest_flag[origin: ImmOrigin, //](flags: Span[Flag, origin], flag_name: StringSpan, *, hide_help: Bool = False) -> String:
+def suggest_flag[
+    origin: ImmOrigin, //
+](flags: Span[Flag, origin], flag_name: StringSpan, *, hide_help: Bool = False) -> String:
     """Suggests a flag based on the provided string.
 
     Args:

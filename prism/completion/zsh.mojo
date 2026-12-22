@@ -1,9 +1,9 @@
 """ZSH completion script generation."""
 
 from prism.command import Command
+from prism.completion.shared import DEFAULT_BUFFER_SIZE, SCRIPT_HEADER, _arg_candidates, _completes_files
 from prism.flag import Flag
 from prism.opt_type import OptType
-from prism.completion.shared import DEFAULT_BUFFER_SIZE, SCRIPT_HEADER, _arg_candidates, _completes_files
 
 
 def _zsh_escape(s: StringSpan, mut writer: Some[Writer]):
@@ -63,7 +63,11 @@ def _zsh_flag_spec(flag: Flag) -> String:
             return String(t"'{exclusion}'", "{", t"-{flag.shorthand},--{flag.name}", "}", t"'[{escaped_usage}]'")
 
         return String(
-            t"{prefix}{exclusion}'", "{", t"-{flag.shorthand},--{flag.name}", "}", t"'=[{escaped_usage}]:{flag.name}:{action}'"
+            t"{prefix}{exclusion}'",
+            "{",
+            t"-{flag.shorthand},--{flag.name}",
+            "}",
+            t"'=[{escaped_usage}]:{flag.name}:{action}'",
         )
 
     # Flag has only long form
@@ -73,9 +77,7 @@ def _zsh_flag_spec(flag: Flag) -> String:
     return String(t"{prefix}--{flag.name}=[{escaped_usage}]:{flag.name}:{action}'")
 
 
-def _zsh_command_function(
-    cmd: Command, prefix: StringSpan, root_name: StringSpan, is_root: Bool
-) raises -> String:
+def _zsh_command_function(cmd: Command, prefix: StringSpan, root_name: StringSpan, is_root: Bool) raises -> String:
     """Generates a ZSH completion function for a single command.
 
     Args:
@@ -119,9 +121,7 @@ def _zsh_command_function(
 
     if has_children:
         builder.write(
-            "    local curcontext=\"$curcontext\" state line\n",
-            "    typeset -A opt_args\n",
-            "    _arguments -C \\\n"
+            '    local curcontext="$curcontext" state line\n', "    typeset -A opt_args\n", "    _arguments -C \\\n"
         )
     else:
         # A leaf always ends with a positional spec, below.
@@ -132,18 +132,10 @@ def _zsh_command_function(
         builder.write(" \\\n")
 
     if has_children:
-        builder.write(
-            "        '1: :->cmd' \\\n",
-            "        '*:: :->args'\n"
-        )
+        builder.write("        '1: :->cmd' \\\n", "        '*:: :->args'\n")
 
         # Generate case statement for subcommands
-        builder.write(
-            "    case $state in\n",
-            "    cmd)\n",
-            "        local -a commands\n",
-            "        commands=(\n"
-        )
+        builder.write("    case $state in\n", "    cmd)\n", "        local -a commands\n", "        commands=(\n")
 
         for i in range(len(cmd.children)):
             ref child = cmd.children[i][]
@@ -163,7 +155,7 @@ def _zsh_command_function(
             t"        _describe -t commands '{cmd.name} commands' commands\n",
             "        ;;\n",
             "    args)\n",
-            "        case $line[1] in\n"
+            "        case $line[1] in\n",
         )
 
         for i in range(len(cmd.children)):
@@ -175,11 +167,7 @@ def _zsh_command_function(
                 builder.write("|", child_aliases[j])
             builder.write(") ", t"_{root_name}{prefix}__{child_name}", " ;;\n")
 
-        builder.write(
-            "        esac\n",
-            "        ;;\n",
-            "    esac\n"
-        )
+        builder.write("        esac\n", "        ;;\n", "    esac\n")
     else:
         # Leaf command: the values its arguments accept, or file names when it names none.
         var leaf_candidates = _arg_candidates(cmd)
@@ -192,9 +180,7 @@ def _zsh_command_function(
     return builder^
 
 
-def _zsh_functions_recursive(
-    cmd: Command, prefix: StringSpan, root_name: StringSpan, is_root: Bool
-) raises -> String:
+def _zsh_functions_recursive(cmd: Command, prefix: StringSpan, root_name: StringSpan, is_root: Bool) raises -> String:
     """Recursively generates ZSH completion functions for a command and all its children.
 
     Args:
@@ -212,10 +198,7 @@ def _zsh_functions_recursive(
     var builder = _zsh_command_function(cmd, prefix, root_name, is_root)
     for i in range(len(cmd.children)):
         var child_prefix = String(t"{prefix}__{cmd.children[i][].name}")
-        builder.write(
-            "\n",
-            _zsh_functions_recursive(cmd.children[i][], child_prefix, root_name, is_root=False)
-        )
+        builder.write("\n", _zsh_functions_recursive(cmd.children[i][], child_prefix, root_name, is_root=False))
 
     return builder^
 
@@ -254,7 +237,7 @@ def generate_zsh_completion(cmd: Command) raises -> String:
         t"    _{root_name} \"$@\"\n",
         "else\n",
         t"    compdef _{root_name} {root_name}\n",
-        "fi\n"
+        "fi\n",
     )
 
     return builder^

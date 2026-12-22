@@ -1,9 +1,9 @@
 """Bash completion script generation."""
 
 from prism.command import Command
+from prism.completion.shared import DEFAULT_BUFFER_SIZE, SCRIPT_HEADER, _arg_candidates, _completes_files
 from prism.flag import Flag
 from prism.opt_type import OptType
-from prism.completion.shared import DEFAULT_BUFFER_SIZE, SCRIPT_HEADER, _arg_candidates, _completes_files
 
 
 def _write_opts[origin: ImmOrigin, //](flag_names: Span[String, origin], mut builder: Some[Writer]):
@@ -29,11 +29,9 @@ comptime _COMPLETE_FILES = """        local IFS=$'\\n'
 switch on and off per word, and macOS still ships bash 3.2, which predates it."""
 
 
-def _write_value_flag_case[file_origin: ImmOrigin, other_origin: ImmOrigin, //](
-    file_flag_names: Span[String, file_origin],
-    other_flag_names: Span[String, other_origin],
-    mut builder: Some[Writer],
-):
+def _write_value_flag_case[
+    file_origin: ImmOrigin, other_origin: ImmOrigin, //
+](file_flag_names: Span[String, file_origin], other_flag_names: Span[String, other_origin], mut builder: Some[Writer],):
     """Writes a case that completes the value of a flag, when the previous word is one that takes a
     value, instead of suggesting flags where the value belongs.
 
@@ -56,9 +54,7 @@ def _write_value_flag_case[file_origin: ImmOrigin, other_origin: ImmOrigin, //](
     builder.write("    esac\n\n")
 
 
-def _bash_command_function(
-    cmd: Command, prefix: StringSpan, root_name: StringSpan, is_root: Bool
-) raises -> String:
+def _bash_command_function(cmd: Command, prefix: StringSpan, root_name: StringSpan, is_root: Bool) raises -> String:
     """Generates a bash completion function for a single command.
 
     Args:
@@ -77,11 +73,13 @@ def _bash_command_function(
     var builder = String(capacity_bytes=DEFAULT_BUFFER_SIZE)
 
     builder.write(
-        t"__{root_name}{prefix}() ", "{", "\n",
+        t"__{root_name}{prefix}() ",
+        "{",
+        "\n",
         "    local cur prev opts cmds\n",
         "    COMPREPLY=()\n",
         '    cur="${COMP_WORDS[COMP_CWORD]}"\n',
-        '    prev="${COMP_WORDS[COMP_CWORD-1]}"\n'
+        '    prev="${COMP_WORDS[COMP_CWORD-1]}"\n',
     )
 
     # Collect flags
@@ -141,7 +139,7 @@ def _bash_command_function(
         # Determine which subcommand is being completed by scanning COMP_WORDS
         builder.write("    local i\n")
         builder.write("    for ((i=1; i < COMP_CWORD; i++)); do\n")
-        builder.write("        case \"${COMP_WORDS[i]}\" in\n")
+        builder.write('        case "${COMP_WORDS[i]}" in\n')
 
         for i in range(len(cmd.children)):
             ref child_name = cmd.children[i][].name
@@ -155,7 +153,7 @@ def _bash_command_function(
                 ")\n",
                 t"                __{root_name}{prefix}__{child_name}\n",
                 t"                return\n",
-                "                ;;\n"
+                "                ;;\n",
             )
 
         builder.write("        esac\n", "    done\n\n")
@@ -167,7 +165,7 @@ def _bash_command_function(
             '        COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )\n',
             "    else\n",
             '        COMPREPLY=( $(compgen -W "${cmds}" -- "${cur}") )\n',
-            "    fi\n"
+            "    fi\n",
         )
     else:
         # Leaf command: flags when the word starts with `-`, otherwise the values its arguments
@@ -190,9 +188,7 @@ def _bash_command_function(
     return builder^
 
 
-def _bash_functions_recursive(
-    cmd: Command, prefix: StringSpan, root_name: StringSpan, is_root: Bool
-) raises -> String:
+def _bash_functions_recursive(cmd: Command, prefix: StringSpan, root_name: StringSpan, is_root: Bool) raises -> String:
     """Recursively generates bash completion functions for a command and all its children.
 
     Args:

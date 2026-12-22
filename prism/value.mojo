@@ -23,7 +23,7 @@ Storing list values as `List[String]` on `Flag` would remove the in-band separat
 """
 
 
-trait FromValue(Movable, Deinitable):
+trait FromValue(Deinitable, Movable):
     """A type that can be constructed from the text a flag was given on the command line.
 
     Conforming types can be read straight out of a `FlagSet`:
@@ -102,7 +102,9 @@ __extension SIMD(FromValue):
         """
         # `Int` is `SIMD[DType.int, 1]` and `UInt` is `SIMD[DType.uint, 1]`, so this one extension
         # covers every integer and float width a flag can hold.
-        comptime assert Self.length == 1, t"Flags hold scalars, not vectors. {reflect[Self].name()} has more than one lane."
+        comptime assert (
+            Self.length == 1
+        ), t"Flags hold scalars, not vectors. {reflect[Self].name()} has more than one lane."
         comptime if Self.dtype in (DType.float16, DType.float32, DType.float64):
             return Scalar[Self.dtype](atof(value))
         else:
@@ -114,9 +116,8 @@ __extension SIMD(FromValue):
             var parsed = atol(value)
             var out_of_range: Bool
             comptime if Self.dtype.is_signed():
-                out_of_range = (
-                    Int64(parsed) < Int64(Scalar[Self.dtype].min)
-                    or Int64(parsed) > Int64(Scalar[Self.dtype].max)
+                out_of_range = Int64(parsed) < Int64(Scalar[Self.dtype].min) or Int64(parsed) > Int64(
+                    Scalar[Self.dtype].max
                 )
             else:
                 out_of_range = parsed < 0 or UInt64(parsed) > UInt64(Scalar[Self.dtype].max)
@@ -146,7 +147,9 @@ __extension List(FromValue):
           that yields one empty element, so an empty default read back as `[""]`, or failed to
           parse for a `List[Int]`. The cost is that a lone `--tags ""` also reads as empty.
         """
-        comptime assert conforms_to(Self.T, FromValue), String(t"The type of the list elements must conform to `FromValue`. {reflect[Self.T].name()} does not.")
+        comptime assert conforms_to(Self.T, FromValue), String(
+            t"The type of the list elements must conform to `FromValue`. {reflect[Self.T].name()} does not."
+        )
 
         # We checked if it conforms to FromValue, so we can downcast here.
         var parsed = List[downcast[Self.T, FromValue]]()
@@ -195,7 +198,7 @@ __extension Array(FromValue):
         return rebind_var[Self](result^)
 
 
-comptime ParseCheckFn = def (StringSpan) raises thin -> None
+comptime ParseCheckFn = def(StringSpan) raises thin -> None
 """Checks that a flag or argument's text parses as its declared type."""
 
 
@@ -224,7 +227,7 @@ def _parse_check[T: Movable & Deinitable]() -> ParseCheckFn:
     return check
 
 
-trait ToValue(Movable, Deinitable):
+trait ToValue(Deinitable, Movable):
     """A type that can be rendered as the text a flag or argument carries.
 
     `Flag.new` and `Arg.new` store a `default`, and `Arg.new` its `valid_values`, by calling this.
@@ -273,7 +276,9 @@ __extension SIMD(ToValue):
         """
         # `Int` is `SIMD[DType.int, 1]` and `UInt` is `SIMD[DType.uint, 1]`, so this one extension
         # covers every integer and float width a flag can hold.
-        comptime assert Self.length == 1, t"Values hold scalars, not vectors. {reflect[Self].name()} has more than one lane."
+        comptime assert (
+            Self.length == 1
+        ), t"Values hold scalars, not vectors. {reflect[Self].name()} has more than one lane."
         return String(self)
 
 

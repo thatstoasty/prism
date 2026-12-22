@@ -1,7 +1,7 @@
 from prism._flag_set import FlagSet
+from prism._util import UNKNOWN_FLAG_ERROR
 from prism.flag import Flag
 from prism.opt_type import OptType
-from prism._util import UNKNOWN_FLAG_ERROR
 
 
 def _is_negative_number(argument: StringSpan) -> Bool:
@@ -141,7 +141,9 @@ struct FlagParser[origin: ImmOrigin](Writable):
         self.index = 0
         self.arguments = arguments
 
-    def parse_flag[arg_origin: ImmOrigin, //](self, argument: StringSpan[arg_origin], flags: FlagSet) raises -> ParseFlagResult[arg_origin]:
+    def parse_flag[
+        arg_origin: ImmOrigin, //
+    ](self, argument: StringSpan[arg_origin], flags: FlagSet) raises -> ParseFlagResult[arg_origin]:
         """Parses a flag and returns the name, value, and the index to increment by.
 
         Args:
@@ -165,7 +167,7 @@ struct FlagParser[origin: ImmOrigin](Writable):
                 raise Error(UNKNOWN_FLAG_ERROR, name_slice)
 
             return ParseFlagResult(
-                name=name_slice, index=index, value=String(argument[byte=sep_index + 1 :]), increment=1
+                name=name_slice, index=index, value=String(argument[byte = sep_index + 1 :]), increment=1
             )
 
         # Flag with value set like "--flag <value>"

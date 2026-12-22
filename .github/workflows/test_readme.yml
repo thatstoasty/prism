@@ -3,6 +3,12 @@ name: Test README Examples
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - prism/**
+      - README.md
+      - pixi.lock
+      - pixi.toml
+      - scripts/test_readme_examples.mojo
 
 permissions:
   contents: read
@@ -14,8 +20,15 @@ concurrency:
 
 jobs:
   test_readme:
-    name: Test README Examples
-    runs-on: macos-latest
+    name: Test README Examples (${{ matrix.os }})
+    strategy:
+      matrix:
+        include:
+          - { target: linux-64, os: ubuntu-latest }
+          - { target: linux-aarch64, os: ubuntu-24.04-arm }
+      fail-fast: false
+
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - name: Checkout code

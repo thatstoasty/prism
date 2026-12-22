@@ -1,22 +1,21 @@
-from std import os
-from std.collections.dict import DictEntry
-from std.collections.list import _ListIter
-
 from prism._flag_group import (
     validate_mutually_exclusive_flag_group,
     validate_one_required_flag_group,
     validate_required_flag_group,
 )
 from prism._flag_parser import FlagParser, _is_flag
-from prism.flag import Flag, FlagActionFn, Annotation
+from prism.flag import Annotation, Flag, FlagActionFn
 from prism.opt_type import OptType
 from prism.suggest import suggest_name
-from prism.value import FromValue, LIST_SEPARATOR
+from prism.value import LIST_SEPARATOR, FromValue
+from std import os
+from std.collections.dict import DictEntry
+from std.collections.list import _ListIter
 
 
-comptime FlagVisitorFn = def (Flag) thin -> None
+comptime FlagVisitorFn = def(Flag) thin -> None
 """Function perform some action while visiting all flags."""
-comptime FlagVisitorRaisingFn = def (Flag) raises thin -> None
+comptime FlagVisitorRaisingFn = def(Flag) raises thin -> None
 """Function perform some action while visiting all flags. Can raise."""
 
 
@@ -48,6 +47,7 @@ def _set_flag_value(mut flag: Flag, value: StringSpan) -> None:
         # the single value "a b" rather than letting the last one win.
         flag.set(value)
 
+
 def _split_environment_value(flag: Flag, text: StringSpan) -> String:
     """Splits a value from an environment variable into list elements.
 
@@ -77,9 +77,7 @@ def _split_environment_value(flag: Flag, text: StringSpan) -> String:
 @fieldwise_init
 struct _FlagSetIter[mut: Bool, //, origin: Origin[mut=mut]](Copyable, Iterator):
     comptime Element = Flag
-    comptime IteratorType[
-        iterable_mut: Bool, //, iterable_origin: Origin[mut=iterable_mut]
-    ]: Iterator = Self
+    comptime IteratorType[iterable_mut: Bool, //, iterable_origin: Origin[mut=iterable_mut]]: Iterator = Self
     var iter: _ListIter[Flag, Self.origin]
 
     def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
@@ -93,14 +91,13 @@ struct _FlagSetIter[mut: Bool, //, origin: Origin[mut=mut]](Copyable, Iterator):
         return self.iter.bounds()
 
 
-
-struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
+struct FlagSet(Boolable, Copyable, Iterable, Sized, Writable):
     """A set of flags."""
 
     comptime Element = Flag
-    comptime IteratorType[
-        iterable_mut: Bool, //, iterable_origin: Origin[mut=iterable_mut]
-    ]: Iterator = _ListIter[Flag, iterable_origin, True]
+    comptime IteratorType[iterable_mut: Bool, //, iterable_origin: Origin[mut=iterable_mut]]: Iterator = _ListIter[
+        Flag, iterable_origin, True
+    ]
 
     var flags: List[Flag]
     """The flags in the set."""
@@ -177,9 +174,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
         # So each value of the list for the annotation can be a group of flag names.
         var flag = self.lookup(name)
         if not flag:
-            raise Error(
-                t"Cannot mark `--{name}` as {annotation}: the flag is not defined."
-            )
+            raise Error(t"Cannot mark `--{name}` as {annotation}: the flag is not defined.")
 
         try:
             flag.value()[].annotations[annotation].append(value^)
@@ -260,7 +255,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
         Returns:
             A list of names of all flags in the flag set.
         """
-        return [ flag.name for flag in self.flags ]
+        return [flag.name for flag in self.flags]
 
     def shorthands(self) -> List[String]:
         """Returns a list of shorthands of all flags in the flag set.
@@ -268,7 +263,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
         Returns:
             A list of shorthands of all flags in the flag set.
         """
-        return [ flag.shorthand for flag in self.flags if flag.shorthand ]
+        return [flag.shorthand for flag in self.flags if flag.shorthand]
 
     def visit_all[visitor: FlagVisitorFn](self) -> None:
         """Visits all flags in the flag set.
@@ -509,13 +504,9 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
 
             # If flag.changed = True, then it had a value set on it.
             try:
-                group_status[group][flag.name] = flag.changed and not (
-                    command_line_only and flag.from_environment
-                )
+                group_status[group][flag.name] = flag.changed and not (command_line_only and flag.from_environment)
             except e:
-                raise Error(
-                    t"Failed to check the {annotation} group containing `--{flag.name}`: ", e
-                )
+                raise Error(t"Failed to check the {annotation} group containing `--{flag.name}`: ", e)
 
     def validate_flag_groups(self) raises -> None:
         """Validates the status of flag groups.

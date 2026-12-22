@@ -7,7 +7,7 @@ def parse_args_from_command_line(args: Span[StaticString, ImmStaticOrigin]) -> L
     Returns:
         The arguments passed to the executable as a list of strings.
     """
-    return [ String(arg) for arg in args[1:] ]
+    return [String(arg) for arg in args[1:]]
 
 
 comptime DOUBLE_QUOTE = '"'

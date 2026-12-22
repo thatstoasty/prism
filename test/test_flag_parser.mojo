@@ -1,10 +1,11 @@
+from harness import run_suite
+from prism._flag_parser import FlagParser
+from prism.flag import Flag
+from prism.opt_type import OptType
 from std import testing
 from std.testing import TestSuite, assert_raises
 
 from prism import FlagSet
-from prism._flag_parser import FlagParser
-from prism.flag import Flag
-from prism.opt_type import OptType
 
 
 def _flags() -> FlagSet:
@@ -278,4 +279,4 @@ def test_parse_shorthand_cluster_with_multi_character_shorthands() raises:
 
 
 def main() raises:
-    TestSuite.discover_tests[__functions_in_module()]().run()
+    run_suite(TestSuite.discover_tests[__functions_in_module()]())

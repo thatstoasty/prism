@@ -12,7 +12,7 @@ Install Bash completions:
     ./completion_example completion bash > ~/.local/share/bash-completion/completions/completion_example
     # Or source directly: source <(./completion_example completion bash)
 """
-from prism import Arg, ArgSet, Command, FlagSet, Flag, read_args
+from prism import Arg, ArgSet, Command, Flag, FlagSet, read_args
 
 
 def serve(args: ArgSet, flags: FlagSet) raises -> None:

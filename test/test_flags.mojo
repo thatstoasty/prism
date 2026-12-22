@@ -1,12 +1,11 @@
-from std import os, testing
 from prism.flag import Flag
 from prism.opt_type import OptType
+from prism.suggest import flag_from_error, suggest_flag
 from prism.value import FromValue, ToValue
+from std import os, testing
 from std.testing import TestSuite, assert_raises
 
 from prism import ArgSet, Command, FlagSet, Version
-
-from prism.suggest import flag_from_error, suggest_flag
 
 
 def dummy(args: ArgSet, flags: FlagSet) -> None:
@@ -389,4 +388,4 @@ def test_array_value_separator_splits_environment_values() raises:
     testing.assert_equal(size[1], 600)
 
 def main() raises:
-    TestSuite.discover_tests[__functions_in_module()]().run()
+    run_suite(TestSuite.discover_tests[__functions_in_module()]())

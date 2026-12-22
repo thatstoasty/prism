@@ -1,11 +1,23 @@
-from prism import ArgSet
+from harness import run_suite
+from prism.command import (
+    Command,
+    Flag,
+    FlagSet,
+    HelpContext,
+    _command_column,
+    _duplicate_flag_problem,
+    _parse_command_from_args,
+    _reserved_flag_problem,
+    _unknown_command_error,
+    _with_usage_hint,
+)
+from prism.help import default_help
 from std import testing
 from std.memory import ArcPointer
-from prism.command import Command, Flag, FlagSet, HelpContext, _command_column, _duplicate_flag_problem, _reserved_flag_problem, _parse_command_from_args, _unknown_command_error, _with_usage_hint
 from std.testing import TestSuite
-from prism.help import default_help
 
 import prism
+from prism import ArgSet
 
 
 def test_command_operations() raises:
@@ -322,4 +334,4 @@ def test_help_shows_array_flags() raises:
     testing.assert_true("-s, --size <int>...    Window size. (2 values) (default: 800 600)" in help, help)
 
 def main() raises:
-    TestSuite.discover_tests[__functions_in_module()]().run()
+    run_suite(TestSuite.discover_tests[__functions_in_module()]())

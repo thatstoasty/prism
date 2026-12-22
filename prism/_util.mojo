@@ -1,5 +1,5 @@
-from std.sys import exit, stderr
 from prism.value import ToValue
+from std.sys import exit, stderr
 
 
 comptime UNKNOWN_FLAG_ERROR = "Command does not accept the flag supplied. Name: "
@@ -48,6 +48,7 @@ def string_to_bool(value: StringSpan) raises -> Bool:
         value,
         "'. Expected one of: 1, t, T, true, True, TRUE, 0, f, F, false, False, FALSE.",
     )
+
 
 def _to_opt_string[T: ToValue](var lhs: T) -> Optional[String]:
     return lhs.to_value()

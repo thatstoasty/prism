@@ -1,13 +1,13 @@
 """Help rendering and the context handed to a help function."""
 
 import mog
-from std.memory import ArcPointer
-from prism.command import Command
 from prism._arg_set import ArgSet
 from prism.arg import Arg
+from prism.command import Command
 from prism.flag import Flag
 from prism.opt_type import OptType
 from prism.value import LIST_SEPARATOR
+from std.memory import ArcPointer
 
 
 @fieldwise_init
@@ -30,7 +30,7 @@ struct HelpContext:
     """Alternative names the command answers to."""
 
 
-comptime HelpFn = def (HelpContext) raises thin -> String
+comptime HelpFn = def(HelpContext) raises thin -> String
 """The function to generate help output."""
 
 
@@ -58,6 +58,7 @@ def _sorted_by_name(var flags: List[Flag]) -> List[Flag]:
     Returns:
         The same flags in alphabetical order.
     """
+
     def by_name(a: Flag, b: Flag) -> Bool:
         return a.name < b.name
 
@@ -295,7 +296,9 @@ struct Help(Copyable):
     def __init__(
         out self,
         *,
-        var flag: Flag = Flag.new[Bool](name="help", shorthand="h", usage="Displays help information about the command."),
+        var flag: Flag = Flag.new[Bool](
+            name="help", shorthand="h", usage="Displays help information about the command."
+        ),
         action: HelpFn = default_help,
     ):
         """Constructs a new `Help` configuration.

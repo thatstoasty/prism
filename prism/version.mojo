@@ -2,7 +2,8 @@
 
 from prism.flag import Flag
 
-comptime VersionFn = def (String, String) thin -> String
+
+comptime VersionFn = def(String, String) thin -> String
 """The function to call when the version flag is passed. Receives the command name and version."""
 
 
