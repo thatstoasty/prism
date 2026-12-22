@@ -1,12 +1,12 @@
-from std import os, testing
+from harness import run_suite
 from prism.flag import Flag
 from prism.opt_type import OptType
+from prism.suggest import flag_from_error, suggest_flag
 from prism.value import FromValue, ToValue
+from std import os, testing
 from std.testing import TestSuite, assert_raises
 
 from prism import ArgSet, Command, FlagSet, Version
-
-from prism.suggest import flag_from_error, suggest_flag
 
 
 def dummy(args: ArgSet, flags: FlagSet) -> None:
@@ -86,7 +86,7 @@ struct _Alpha(FromValue, ToValue, ImplicitlyCopyable, Movable):
     var v: Int
 
     @staticmethod
-    def from_value(value: ImmStringSpan) raises -> Self:
+    def from_value(value: StringSpan) raises -> Self:
         return Self(atol(value))
 
     def to_value(self) -> String:
@@ -100,7 +100,7 @@ struct _Beta(FromValue, ToValue, ImplicitlyCopyable, Movable):
     var v: Int
 
     @staticmethod
-    def from_value(value: ImmStringSpan) raises -> Self:
+    def from_value(value: StringSpan) raises -> Self:
         return Self(atol(value))
 
     def to_value(self) -> String:
@@ -154,7 +154,7 @@ def test_unsigned_rejects_negative() raises:
 
 
 def test_widest_unsigned_accepts_zero() raises:
-    # The range check compares in a width that holds the bound: `UInt64.MAX` does not fit in a
+    # The range check compares in a width that holds the bound: `UInt64.max` does not fit in a
     # signed Int, and converting it wrapped to -1, which rejected every value including 0.
     var flags: List[Flag] = [
         Flag.new[UInt64](name="a", usage="u"),
@@ -389,4 +389,4 @@ def test_array_value_separator_splits_environment_values() raises:
     testing.assert_equal(size[1], 600)
 
 def main() raises:
-    TestSuite.discover_tests[__functions_in_module()]().run()
+    run_suite(TestSuite.discover_tests[__functions_in_module()]())

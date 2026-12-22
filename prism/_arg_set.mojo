@@ -1,12 +1,11 @@
 """The set of positional arguments a command received."""
-from std.collections.list import _ListIter
-
 from prism.arg import Arg, _argument_order_problem
 from prism.suggest import suggest_name
-from prism.value import FromValue, LIST_SEPARATOR
+from prism.value import LIST_SEPARATOR, FromValue
+from std.collections.list import _ListIter
 
 
-struct ArgSet(Boolable, Copyable, Sized, Writable, Iterable):
+struct ArgSet(Boolable, Copyable, Iterable, Sized, Writable):
     """The positional arguments a command received.
 
     Values can be read positionally, as before, or by the name of a declared `Arg`:
@@ -18,9 +17,9 @@ struct ArgSet(Boolable, Copyable, Sized, Writable, Iterable):
     """
 
     comptime Element = String
-    comptime IteratorType[
-        iterable_mut: Bool, //, iterable_origin: Origin[mut=iterable_mut]
-    ]: Iterator = _ListIter[String, iterable_origin, True]
+    comptime IteratorType[iterable_mut: Bool, //, iterable_origin: Origin[mut=iterable_mut]]: Iterator = _ListIter[
+        String, iterable_origin, True
+    ]
 
     var args: List[Arg]
     """The declared arguments, each bound to a value where one was supplied."""
@@ -45,11 +44,8 @@ struct ArgSet(Boolable, Copyable, Sized, Writable, Iterable):
     def __len__(self) -> Int:
         return len(self.values)
 
-    @__unsafe_nested_origins_read_only
     @always_inline
-    def __getitem__(
-        ref self, idx: Int, /
-    ) -> ref[self.values.unsafe_get(index(idx))] String:
+    def __getitem__(ref self, idx: Int, /) -> ref[self.values.unsafe_get(index(idx))] String:
         """Returns the positional value at `index`.
 
         Args:
@@ -71,7 +67,7 @@ struct ArgSet(Boolable, Copyable, Sized, Writable, Iterable):
         """
         writer.write(self.values)
 
-    def lookup(ref self, name: ImmStringSpan) -> Optional[Pointer[Arg, origin_of(self.args)]]:
+    def lookup(ref self, name: StringSpan) -> Optional[Pointer[Arg, origin_of(self.args)]]:
         """Returns a pointer to the declared argument with the given name.
 
         Args:
@@ -86,7 +82,7 @@ struct ArgSet(Boolable, Copyable, Sized, Writable, Iterable):
 
         return None
 
-    def get[T: AnyType](self, name: ImmStringSpan) raises -> Optional[T]:
+    def get[T: AnyType](self, name: StringSpan) raises -> Optional[T]:
         """Returns the value of a declared argument as a `T`.
 
         Parameters:
@@ -119,7 +115,7 @@ struct ArgSet(Boolable, Copyable, Sized, Writable, Iterable):
 
         return T.from_value(result.value())
 
-    def require[T: AnyType](self, name: ImmStringSpan) raises -> T:
+    def require[T: AnyType](self, name: StringSpan) raises -> T:
         """Returns the value of a declared argument as a `T`, raising where `get` would return
         `None`.
 

@@ -23,7 +23,7 @@ Storing list values as `List[String]` on `Flag` would remove the in-band separat
 """
 
 
-trait FromValue(Movable, Deinitable):
+trait FromValue(Deinitable, Movable):
     """A type that can be constructed from the text a flag was given on the command line.
 
     Conforming types can be read straight out of a `FlagSet`:
@@ -37,7 +37,7 @@ trait FromValue(Movable, Deinitable):
     """
 
     @staticmethod
-    def from_value(value: ImmStringSpan) raises -> Self:
+    def from_value(value: StringSpan) raises -> Self:
         """Constructs the type from a flag's raw value.
 
         Args:
@@ -54,7 +54,7 @@ trait FromValue(Movable, Deinitable):
 
 __extension String(FromValue):
     @staticmethod
-    def from_value(value: ImmStringSpan) raises -> Self:
+    def from_value(value: StringSpan) raises -> Self:
         """Constructs a `String` from a flag's raw value.
 
         Args:
@@ -68,7 +68,7 @@ __extension String(FromValue):
 
 __extension Bool(FromValue):
     @staticmethod
-    def from_value(value: ImmStringSpan) raises -> Self:
+    def from_value(value: StringSpan) raises -> Self:
         """Constructs a `Bool` from a flag's raw value.
 
         Args:
@@ -91,7 +91,7 @@ __extension Bool(FromValue):
 
 __extension SIMD(FromValue):
     @staticmethod
-    def from_value(value: ImmStringSpan) raises -> Self:
+    def from_value(value: StringSpan) raises -> Self:
         """Constructs a scalar from a flag's raw value.
 
         Args:
@@ -102,29 +102,30 @@ __extension SIMD(FromValue):
         """
         # `Int` is `SIMD[DType.int, 1]` and `UInt` is `SIMD[DType.uint, 1]`, so this one extension
         # covers every integer and float width a flag can hold.
-        comptime assert Self.length == 1, t"Flags hold scalars, not vectors. {reflect[Self].name()} has more than one lane."
+        comptime assert (
+            Self.length == 1
+        ), t"Flags hold scalars, not vectors. {reflect[Self].name()} has more than one lane."
         comptime if Self.dtype in (DType.float16, DType.float32, DType.float64):
             return Scalar[Self.dtype](atof(value))
         else:
             # `atol` parses at the native width, and narrowing to a smaller type wraps rather than
             # failing, so 999 read as an Int8 silently became -25. Check the range first.
             #
-            # The comparison is done in a width that can hold the bound: `UInt64.MAX` does not fit
+            # The comparison is done in a width that can hold the bound: `UInt64.max` does not fit
             # in a signed `Int`, so converting it to one wraps to -1 and rejects every value.
             var parsed = atol(value)
             var out_of_range: Bool
             comptime if Self.dtype.is_signed():
-                out_of_range = (
-                    Int64(parsed) < Int64(Scalar[Self.dtype].MIN)
-                    or Int64(parsed) > Int64(Scalar[Self.dtype].MAX)
+                out_of_range = Int64(parsed) < Int64(Scalar[Self.dtype].min) or Int64(parsed) > Int64(
+                    Scalar[Self.dtype].max
                 )
             else:
-                out_of_range = parsed < 0 or UInt64(parsed) > UInt64(Scalar[Self.dtype].MAX)
+                out_of_range = parsed < 0 or UInt64(parsed) > UInt64(Scalar[Self.dtype].max)
 
             if out_of_range:
                 raise Error(
                     t"Value out of range for {reflect[Self].name()}: {parsed}. "
-                    t"Expected {Scalar[Self.dtype].MIN} to {Scalar[Self.dtype].MAX}."
+                    t"Expected {Scalar[Self.dtype].min} to {Scalar[Self.dtype].max}."
                 )
 
             return Scalar[Self.dtype](parsed)
@@ -132,7 +133,7 @@ __extension SIMD(FromValue):
 
 __extension List(FromValue):
     @staticmethod
-    def from_value(value: ImmStringSpan) raises -> Self:
+    def from_value(value: StringSpan) raises -> Self:
         """Constructs a list from a flag's raw value.
 
         Args:
@@ -146,7 +147,9 @@ __extension List(FromValue):
           that yields one empty element, so an empty default read back as `[""]`, or failed to
           parse for a `List[Int]`. The cost is that a lone `--tags ""` also reads as empty.
         """
-        comptime assert conforms_to(Self.T, FromValue), String(t"The type of the list elements must conform to `FromValue`. {reflect[Self.T].name()} does not.")
+        comptime assert conforms_to(Self.T, FromValue), String(
+            t"The type of the list elements must conform to `FromValue`. {reflect[Self.T].name()} does not."
+        )
 
         # We checked if it conforms to FromValue, so we can downcast here.
         var parsed = List[downcast[Self.T, FromValue]]()
@@ -163,7 +166,7 @@ comptime _ArrayElement = Copyable & FromValue
 
 __extension Array(FromValue):
     @staticmethod
-    def from_value(value: ImmStringSpan) raises -> Self:
+    def from_value(value: StringSpan) raises -> Self:
         """Constructs a fixed-size array from a flag's raw value, one element per value.
 
         Args:
@@ -195,7 +198,7 @@ __extension Array(FromValue):
         return rebind_var[Self](result^)
 
 
-comptime ParseCheckFn = def (ImmStringSpan) raises thin -> None
+comptime ParseCheckFn = def(StringSpan) raises thin -> None
 """Checks that a flag or argument's text parses as its declared type."""
 
 
@@ -218,13 +221,13 @@ def _parse_check[T: Movable & Deinitable]() -> ParseCheckFn:
     """
     comptime assert conforms_to(T, FromValue), t"`T` must conform to `FromValue`. {reflect[T].name()} does not."
 
-    def check(value: ImmStringSpan) raises -> None:
+    def check(value: StringSpan) raises -> None:
         _ = T.from_value(value)
 
     return check
 
 
-trait ToValue(Movable, Deinitable):
+trait ToValue(Deinitable, Movable):
     """A type that can be rendered as the text a flag or argument carries.
 
     `Flag.new` and `Arg.new` store a `default`, and `Arg.new` its `valid_values`, by calling this.
@@ -273,7 +276,9 @@ __extension SIMD(ToValue):
         """
         # `Int` is `SIMD[DType.int, 1]` and `UInt` is `SIMD[DType.uint, 1]`, so this one extension
         # covers every integer and float width a flag can hold.
-        comptime assert Self.length == 1, t"Values hold scalars, not vectors. {reflect[Self].name()} has more than one lane."
+        comptime assert (
+            Self.length == 1
+        ), t"Values hold scalars, not vectors. {reflect[Self].name()} has more than one lane."
         return String(self)
 
 

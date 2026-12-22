@@ -1,9 +1,8 @@
 """Positional arguments: their declaration, binding and typed retrieval."""
-from std.collections.list import _ListIter
-
-from prism.opt_type import OptType
 from prism._util import _to_opt_string
-from prism.value import FromValue, LIST_SEPARATOR, ParseCheckFn, ToValue, _parse_check
+from prism.opt_type import OptType
+from prism.value import LIST_SEPARATOR, FromValue, ParseCheckFn, ToValue, _parse_check
+from std.collections.list import _ListIter
 
 
 comptime ArgParseFn = ParseCheckFn
@@ -132,7 +131,9 @@ struct Arg(Copyable, Writable):
         return None
 
     @staticmethod
-    def new[T: Movable & Deinitable, E: Movable & Deinitable = T](
+    def new[
+        T: Movable & Deinitable, E: Movable & Deinitable = T
+    ](
         name: StringSpan,
         usage: StringSpan = "",
         var default: Optional[T] = None,
@@ -188,8 +189,7 @@ struct Arg(Copyable, Writable):
             "List[", reflect[E].name(), "]"
         )
         comptime assert reflect[E].name() == reflect[T].name() or is_element, String(
-            t"`valid_values` must hold {reflect[T].name()}, or its elements when it is a list, "
-            t"not {reflect[E].name()}."
+            t"`valid_values` must hold {reflect[T].name()}, or its elements when it is a list, not {reflect[E].name()}."
         )
         comptime assert conforms_to(E, ToValue), String(
             t"The values in `valid_values` must conform to `ToValue`. {reflect[E].name()} does not."

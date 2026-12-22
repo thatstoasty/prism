@@ -1,5 +1,5 @@
-from std.sys import exit, stderr
 from prism.value import ToValue
+from std.sys import exit, stderr
 
 
 comptime UNKNOWN_FLAG_ERROR = "Command does not accept the flag supplied. Name: "
@@ -22,7 +22,7 @@ def panic(message: Some[Writable], code: Int = 1) -> None:
     exit(code)
 
 
-def string_to_bool(value: ImmStringSpan) raises -> Bool:
+def string_to_bool(value: StringSpan) raises -> Bool:
     """Converts a string to a boolean.
 
     Accepts the same spellings as Go's `strconv.ParseBool`, which is what most CLI tooling uses:
@@ -48,6 +48,7 @@ def string_to_bool(value: ImmStringSpan) raises -> Bool:
         value,
         "'. Expected one of: 1, t, T, true, True, TRUE, 0, f, F, false, False, FALSE.",
     )
+
 
 def _to_opt_string[T: ToValue](var lhs: T) -> Optional[String]:
     return lhs.to_value()

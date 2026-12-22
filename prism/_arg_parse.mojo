@@ -1,4 +1,4 @@
-from std.io.io import _fdopen
+from std.io.io import _FDOpen
 from std.sys import argv, stdin
 
 
@@ -8,7 +8,7 @@ def parse_args_from_command_line(args: Span[StaticString, ImmStaticOrigin]) -> L
     Returns:
         The arguments passed to the executable as a list of strings.
     """
-    return [ String(arg) for arg in args[1:] ]
+    return [String(arg) for arg in args[1:]]
 
 
 comptime DOUBLE_QUOTE = '"'
@@ -80,4 +80,4 @@ def read_args_from_stdin() raises -> List[String]:
     Returns:
         The arguments read from stdin as a list of strings.
     """
-    return parse_args_from_stdin(_fdopen["r"](stdin).readline())
+    return parse_args_from_stdin(_FDOpen["r"](stdin).readline())

@@ -30,7 +30,7 @@ def _array_parts(name: StaticString) -> Tuple[StaticString, StaticString]:
     var element = inner[byte=0:comma]
     var rest = inner[byte = comma + 1 :].lstrip(" ")
     var end = rest.find(" ")
-    var length = rest[byte=0:end] if end != -1 else rest
+    var length = rest[byte = 0 : end.or_else(rest.byte_length())]
     return (element, length)
 
 

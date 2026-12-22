@@ -20,7 +20,10 @@ def validate_required_flag_group(data: Dict[String, Dict[String, Bool]]) raises 
             continue
 
         raise Error(
-            t"If any flags in the group, {extract_keys(pair.value)}, are set then all of the flags in the group must be set; missing {unset}.",
+            (
+                t"If any flags in the group, {extract_keys(pair.value)}, are set then all of the flags in the group"
+                t" must be set; missing {unset}."
+            ),
         )
 
 
@@ -33,7 +36,7 @@ def get_set_flags(flags: Dict[String, Bool]) -> List[String]:
     Returns:
         A list of flags that are set.
     """
-    return [ flag.key for flag in flags.items() if flag.value ]
+    return [flag.key for flag in flags.items() if flag.value]
 
 
 def extract_keys(flags: Dict[String, Bool]) -> List[String]:
@@ -45,7 +48,7 @@ def extract_keys(flags: Dict[String, Bool]) -> List[String]:
     Returns:
         A list of keys.
     """
-    var keys = [ key for key in flags.keys() ]
+    var keys = [key for key in flags.keys()]
     sort(keys)
     return keys^
 
@@ -86,5 +89,8 @@ def validate_mutually_exclusive_flag_group(data: Dict[String, Dict[String, Bool]
             continue
 
         raise Error(
-            t"If any flags in the group, {extract_keys(pair.value)}, are set none of the others can be; {set} were all set.",
+            (
+                t"If any flags in the group, {extract_keys(pair.value)}, are set none of the others can be; {set} were"
+                t" all set."
+            ),
         )

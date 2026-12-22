@@ -12,32 +12,43 @@ preview = ["pixi-build"]
 
 [tasks]
 tests = "sh -c 'status=0; for f in test/test_*.mojo; do echo \"== $f\"; mojo -D ASSERT=all -I . \"$f\" || status=1; done; exit $status'"
-examples = "python3 utils/examples.py"
-test_readme_examples = "python3 utils/test_readme_examples.py"
+examples = "python3 scripts/examples.py"
+test_readme_examples = "sh -c 'mkdir -p build && mojo build scripts/test_readme_examples.mojo -o build/test_readme_examples && ./build/test_readme_examples'"
 
 # Linting and Formatting
+[feature.lint.tasks]
 lint_docs = "mojo doc --Werror --diagnose-missing-doc-strings -o /dev/null ./prism"
+check_imports = "python3 scripts/check_unused_imports.py"
 mojo_format = "mojo format prism --line-length 120"
-format = [{ task = "mojo_format" }]
+sort_imports = "isort **/*.mojo -m 3 --line-length 120 --lines-after-imports 2 --trailing-comma"
+format = [{ task = "mojo_format" }, { task = "sort_imports" }]
 
 [package]
 name = "prism"
-version = "0.5.0"
+version = "0.6.1"
 
 [package.build]
-backend = { name = "pixi-build-mojo", version = "0.*" }
+backend = { name = "pixi-build-mojo", version = ">=0.2.10,<0.3" }
 
 [dependencies]
-mojo = "=1.2.0"
-mog = { git = "https://github.com/thatstoasty/mog.git", tag = "v0.4.0" }
+mojo = ">=1.3.0,<1.4.0"
+mog = { git = "https://github.com/thatstoasty/mog.git", tag = "v0.5.2" }
 
 [package.build-dependencies]
-mojo-compiler = "=1.2.0"
-mog = { git = "https://github.com/thatstoasty/mog.git", tag = "v0.4.0" }
+mojo-compiler = ">=1.3.0,<1.4.0"
+mog = { git = "https://github.com/thatstoasty/mog.git", tag = "v0.5.2" }
 
 [package.host-dependencies]
-mojo-compiler = "=1.2.0"
+mojo-compiler = ">=1.3.0,<1.4.0"
+mog = { git = "https://github.com/thatstoasty/mog.git", tag = "v0.5.2" }
 
 [package.run-dependencies]
-mojo-compiler = "=1.2.0"
-mog = { git = "https://github.com/thatstoasty/mog.git", tag = "v0.4.0" }
+mojo-compiler = ">=1.3.0,<1.4.0"
+mog = { git = "https://github.com/thatstoasty/mog.git", tag = "v0.5.2" }
+
+[feature.lint.dependencies]
+isort = ">=8.0.1,<9"
+
+[environments]
+default = { solve-group = "default" }
+lint = { features = ["lint"], solve-group = "default" }

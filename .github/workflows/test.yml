@@ -3,6 +3,12 @@ name: Run Tests
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - prism/**
+      - test/**
+      - examples/**
+      - pixi.lock
+      - pixi.toml
 
 permissions:
   contents: read
@@ -10,11 +16,11 @@ permissions:
 
 jobs:
   test:
+    name: Tests (${{ matrix.target }})
     strategy:
       matrix:
         include:
           - { target: linux-64, os: ubuntu-latest }
-          - { target: osx-arm64, os: macos-latest }
           - { target: linux-aarch64, os: ubuntu-24.04-arm }
       fail-fast: false
 

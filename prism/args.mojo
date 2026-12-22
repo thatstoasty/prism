@@ -1,6 +1,6 @@
 """Validators for the positional arguments a command accepts."""
 
-comptime ArgValidatorFn = def (args: List[String]) raises thin -> None
+comptime ArgValidatorFn = def(args: List[String]) raises thin -> None
 """The function for an argument validator."""
 
 
@@ -38,9 +38,7 @@ def minimum_n_args[n: Int]() -> ArgValidatorFn:
 
     def less_than_n_args(args: List[String]) raises -> None:
         if len(args) < n:
-            raise Error(
-                t"This command accepts at least {n} argument(s). Received: {len(args)}."
-            )
+            raise Error(t"This command accepts at least {n} argument(s). Received: {len(args)}.")
 
     return less_than_n_args
 

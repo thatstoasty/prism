@@ -1,22 +1,14 @@
-from std import testing
+from harness import run_suite
+from prism.arg import _argument_order_problem
+from prism.args import arbitrary_args, exact_args, match_all, maximum_n_args, minimum_n_args, no_args, range_args
+from prism.opt_type import OptType
 from prism.value import FromValue, ToValue
+from std import testing
 from std.memory import ArcPointer
-from prism.args import (
-    arbitrary_args,
-    exact_args,
-    maximum_n_args,
-    minimum_n_args,
-    no_args,
-    range_args,
-    match_all,
-)
 from std.testing import TestSuite, assert_raises
 
-from prism import Arg, ArgSet, Command, FlagSet
-from prism.arg import _argument_order_problem
-from prism.opt_type import OptType
-
 import prism
+from prism import Arg, ArgSet, Command, FlagSet
 
 
 def dummy(args: ArgSet, flags: FlagSet) -> None:
@@ -175,7 +167,7 @@ struct _Tag(FromValue, ToValue, ImplicitlyCopyable, Movable, Writable):
     var v: String
 
     @staticmethod
-    def from_value(value: ImmStringSpan) raises -> Self:
+    def from_value(value: StringSpan) raises -> Self:
         if not value.startswith("#"):
             raise Error(t"Tag must start with '#': {value}")
         return Self(String(value))
@@ -340,4 +332,4 @@ def test_valid_values_for_other_types_are_unchanged() raises:
 
 
 def main() raises:
-    TestSuite.discover_tests[__functions_in_module()]().run()
+    run_suite(TestSuite.discover_tests[__functions_in_module()]())

@@ -10,6 +10,5 @@ preview = ["pixi-build"]
 [tasks]
 
 [dependencies]
-mojo = ">=1.0.0,<1.1.0"
 prism = { path = "../.." }
 requests = ">=2.32.3,<3"

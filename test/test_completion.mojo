@@ -1,10 +1,12 @@
 import std.testing
-from prism import Arg, ArgSet, FlagSet
+from harness import run_suite
 from prism.command import Command
-from prism.flag import Flag
 from prism.completion.zsh import _zsh_escape, _zsh_flag_spec
-from prism.completion import default_completion, generate_bash_completion, generate_zsh_completion
+from prism.flag import Flag
 from std.testing import TestSuite
+
+from prism import Arg, ArgSet, FlagSet
+from prism.completion import default_completion, generate_bash_completion, generate_zsh_completion
 
 
 def dummy(args: ArgSet, flags: FlagSet) raises -> None:
@@ -466,4 +468,4 @@ def test_zsh_array_flag_is_repeatable() raises:
     std.testing.assert_equal(_zsh_flag_spec(numbers), "'*--size=[Size]:size:'")
 
 def main() raises:
-    TestSuite.discover_tests[__functions_in_module()]().run()
+    run_suite(TestSuite.discover_tests[__functions_in_module()]())

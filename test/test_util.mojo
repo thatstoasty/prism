@@ -1,6 +1,7 @@
-from std import testing
-from prism._util import string_to_bool
+from harness import run_suite
 from prism._arg_parse import parse_args_from_stdin
+from prism._util import string_to_bool
+from std import testing
 from std.testing import TestSuite, assert_raises
 
 
@@ -49,4 +50,4 @@ def test_stdin_joins_quotes_within_an_argument() raises:
 
 
 def main() raises:
-    TestSuite.discover_tests[__functions_in_module()]().run()
+    run_suite(TestSuite.discover_tests[__functions_in_module()]())

@@ -1,6 +1,7 @@
-from std import testing
+from harness import run_suite
 from prism.flag import Flag
 from prism.opt_type import OptType
+from std import testing
 from std.testing import TestSuite, assert_raises
 
 from prism import ArgSet, Command, FlagSet
@@ -418,4 +419,4 @@ def test_array_opt_type() raises:
     testing.assert_equal(OptType(reflect[Array[String, 3]].name()).display_name(), "Array[String, 3]")
 
 def main() raises:
-    TestSuite.discover_tests[__functions_in_module()]().run()
+    run_suite(TestSuite.discover_tests[__functions_in_module()]())

@@ -3,6 +3,10 @@ name: Test package creation
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - prism/**
+      - pixi.lock
+      - pixi.toml
 
 permissions:
   contents: read

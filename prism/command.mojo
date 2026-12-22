@@ -1,22 +1,23 @@
 """The `Command` type and the traversal that dispatches to it."""
 
-from std.memory import ArcPointer
-from std.sys import get_defined_bool
 from prism._arg_parse import parse_args_from_command_line, parse_args_from_stdin
 from prism._arg_set import ArgSet
-from prism._flag_set import Annotation, FlagSet
 from prism._flag_parser import _codepoint_offsets, _is_flag, _longest_shorthand
-from prism.arg import Arg, _argument_order_problem
+from prism._flag_set import Annotation, FlagSet
 from prism._util import panic
+from prism.arg import Arg, _argument_order_problem
 from prism.args import ArgValidatorFn, arbitrary_args
 from prism.exit import ExitFn, default_exit
 from prism.flag import Flag
-from prism.opt_type import OptType
 from prism.help import Help, HelpContext
-from prism.completion import default_completion
+from prism.opt_type import OptType
 from prism.suggest import flag_from_error, suggest_flag, suggest_name
 from prism.version import Version
 from prism.writer import WriterFn, default_error_writer, default_output_writer
+from std.memory import ArcPointer
+from std.sys import get_defined_bool
+
+from prism.completion import default_completion
 
 
 comptime ENABLE_TRAVERSE_RUN_HOOKS = get_defined_bool["PRISM_TRAVERSE_RUN_HOOKS", False]()
@@ -28,7 +29,7 @@ claimed to stop after the first match, but it returned from the per-parent visit
 traversal, so it never had that effect."""
 
 
-comptime CmdFn = def (args: ArgSet, flags: FlagSet) raises thin -> None
+comptime CmdFn = def(args: ArgSet, flags: FlagSet) raises thin -> None
 """The function for a command to run.
 
 `run` accepts a non-raising function too, because a non-raising function coerces to this type in
@@ -36,13 +37,13 @@ one step. The pre and post run hooks are `Optional[CmdFn]`, and reaching an Opti
 step that the compiler will not chain, so a hook function must be declared `raises` even when it
 never raises. Omitting it reports a `Command` constructor mismatch rather than naming the hook.
 """
-comptime ParentVisitorFn = def (Command) -> None
+comptime ParentVisitorFn = def(Command) -> None
 """The function for visiting parents of a command."""
-comptime RaisingParentVisitorFn = def (Command) raises -> None
+comptime RaisingParentVisitorFn = def(Command) raises -> None
 """The function for visiting parents of a command."""
 
 
-def _parse_command(command: Command, arg: ImmStringSpan) -> Optional[ArcPointer[Command]]:
+def _parse_command(command: Command, arg: StringSpan) -> Optional[ArcPointer[Command]]:
     """Traverses the command tree to find the command that matches the given argument.
 
     Args:
@@ -52,7 +53,8 @@ def _parse_command(command: Command, arg: ImmStringSpan) -> Optional[ArcPointer[
     Returns:
         The command that matches the argument.
     """
-    def contains_arg(aliases: List[String], arg: ImmStringSpan) -> Bool:
+
+    def contains_arg(aliases: List[String], arg: StringSpan) -> Bool:
         for name in aliases:
             if name == arg:
                 return True
@@ -101,7 +103,7 @@ def _visible_flags(path: List[ArcPointer[Command]]) -> FlagSet:
     return flags^
 
 
-def _flag_consumes_next(flags: FlagSet, arg: ImmStringSpan) -> Bool:
+def _flag_consumes_next(flags: FlagSet, arg: StringSpan) -> Bool:
     """Reports whether a flag argument also consumes the argument that follows it as its value.
 
     Args:
@@ -228,7 +230,7 @@ def _with_usage_hint(command: Command, error: Error) -> Error:
     return Error(t"{error}\n\nRun '{command.full_name()} --help' for usage.")
 
 
-def _unknown_command_error(command: Command, name: ImmStringSpan) -> Error:
+def _unknown_command_error(command: Command, name: StringSpan) -> Error:
     """Builds the error reported when an argument does not name any of a command's subcommands.
 
     Args:
@@ -558,6 +560,7 @@ struct Command(Copyable, Writable):
 
         # Auto-add completion subcommand
         if enable_completion:
+
             def _completion_noop(args: ArgSet, flags: FlagSet) raises -> None:
                 pass
 
@@ -913,9 +916,7 @@ struct Command(Copyable, Writable):
 
             # Route through `exit` like every other failure here. Writing the message and
             # returning reports a parse failure while exiting 0.
-            self.exit(
-                _with_usage_hint(cmd[], Error(t"Unknown flag: {flag_name.value()}\nDid you mean: {suggestion}?"))
-            )
+            self.exit(_with_usage_hint(cmd[], Error(t"Unknown flag: {flag_name.value()}\nDid you mean: {suggestion}?")))
             return
 
         try:
@@ -952,9 +953,7 @@ struct Command(Copyable, Writable):
             # than the name, so a user's own subcommand called `completion` runs normally.
             if cmd[]._generated_completion:
                 if not remaining_args:
-                    self.exit(
-                        Error(t"Usage: {self.name} completion <shell>\nSupported shells: zsh, bash")
-                    )
+                    self.exit(Error(t"Usage: {self.name} completion <shell>\nSupported shells: zsh, bash"))
                     return
 
                 # Completion walks the whole tree and reads inherited flags at every level, so this

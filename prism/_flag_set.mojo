@@ -1,26 +1,25 @@
-from std import os
-from std.collections.dict import DictEntry
-from std.collections.list import _ListIter
-
 from prism._flag_group import (
     validate_mutually_exclusive_flag_group,
     validate_one_required_flag_group,
     validate_required_flag_group,
 )
 from prism._flag_parser import FlagParser, _is_flag
-from prism.flag import Flag, FlagActionFn, Annotation
+from prism.flag import Annotation, Flag, FlagActionFn
 from prism.opt_type import OptType
 from prism.suggest import suggest_name
-from prism.value import FromValue, LIST_SEPARATOR
+from prism.value import LIST_SEPARATOR, FromValue
+from std import os
+from std.collections.dict import DictEntry
+from std.collections.list import _ListIter
 
 
-comptime FlagVisitorFn = def (Flag) thin -> None
+comptime FlagVisitorFn = def(Flag) thin -> None
 """Function perform some action while visiting all flags."""
-comptime FlagVisitorRaisingFn = def (Flag) raises thin -> None
+comptime FlagVisitorRaisingFn = def(Flag) raises thin -> None
 """Function perform some action while visiting all flags. Can raise."""
 
 
-__enum ParserState(ImplicitlyCopyable):
+enum ParserState(ImplicitlyCopyable):
     """State of the parser when parsing flags from the command line."""
 
     case FIND_FLAG
@@ -47,6 +46,7 @@ def _set_flag_value(mut flag: Flag, value: StringSpan) -> None:
         # Repeating a scalar flag replaces. Appending would turn `--name a --name b` into
         # the single value "a b" rather than letting the last one win.
         flag.set(value)
+
 
 def _split_environment_value(flag: Flag, text: StringSpan) -> String:
     """Splits a value from an environment variable into list elements.
@@ -77,9 +77,7 @@ def _split_environment_value(flag: Flag, text: StringSpan) -> String:
 @fieldwise_init
 struct _FlagSetIter[mut: Bool, //, origin: Origin[mut=mut]](Copyable, Iterator):
     comptime Element = Flag
-    comptime IteratorType[
-        iterable_mut: Bool, //, iterable_origin: Origin[mut=iterable_mut]
-    ]: Iterator = Self
+    comptime IteratorType[iterable_mut: Bool, //, iterable_origin: Origin[mut=iterable_mut]]: Iterator = Self
     var iter: _ListIter[Flag, Self.origin]
 
     def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
@@ -93,14 +91,13 @@ struct _FlagSetIter[mut: Bool, //, origin: Origin[mut=mut]](Copyable, Iterator):
         return self.iter.bounds()
 
 
-
-struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
+struct FlagSet(Boolable, Copyable, Iterable, Sized, Writable):
     """A set of flags."""
 
     comptime Element = Flag
-    comptime IteratorType[
-        iterable_mut: Bool, //, iterable_origin: Origin[mut=iterable_mut]
-    ]: Iterator = _ListIter[Flag, iterable_origin, True]
+    comptime IteratorType[iterable_mut: Bool, //, iterable_origin: Origin[mut=iterable_mut]]: Iterator = _ListIter[
+        Flag, iterable_origin, True
+    ]
 
     var flags: List[Flag]
     """The flags in the set."""
@@ -159,7 +156,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
         """
         writer.write(self.flags)
 
-    def set_annotation[annotation: Annotation](mut self, name: ImmStringSpan, var value: String) raises -> None:
+    def set_annotation[annotation: Annotation](mut self, name: StringSpan, var value: String) raises -> None:
         """Sets an annotation for a flag.
 
         Parameters:
@@ -177,9 +174,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
         # So each value of the list for the annotation can be a group of flag names.
         var flag = self.lookup(name)
         if not flag:
-            raise Error(
-                t"Cannot mark `--{name}` as {annotation}: the flag is not defined."
-            )
+            raise Error(t"Cannot mark `--{name}` as {annotation}: the flag is not defined.")
 
         try:
             flag.value()[].annotations[annotation].append(value^)
@@ -260,7 +255,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
         Returns:
             A list of names of all flags in the flag set.
         """
-        return [ flag.name for flag in self.flags ]
+        return [flag.name for flag in self.flags]
 
     def shorthands(self) -> List[String]:
         """Returns a list of shorthands of all flags in the flag set.
@@ -268,7 +263,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
         Returns:
             A list of shorthands of all flags in the flag set.
         """
-        return [ flag.shorthand for flag in self.flags if flag.shorthand ]
+        return [flag.shorthand for flag in self.flags if flag.shorthand]
 
     def visit_all[visitor: FlagVisitorFn](self) -> None:
         """Visits all flags in the flag set.
@@ -325,7 +320,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
             except e:
                 raise Error(t"Invalid value for flag `--{flag.name}`: {e}")
 
-    def _index(self, name: ImmStringSpan) -> Int:
+    def _index(self, name: StringSpan) -> Int:
         """Returns the index of the flag with the given name.
 
         Args:
@@ -342,7 +337,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
                 return i
         return -1
 
-    def _shorthand_index(self, shorthand: ImmStringSpan) -> Int:
+    def _shorthand_index(self, shorthand: StringSpan) -> Int:
         """Returns the index of the flag with the given shorthand.
 
         Args:
@@ -368,7 +363,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
                 longest = max(longest, flag.shorthand.count_codepoints())
         return longest
 
-    def lookup(ref self, name: ImmStringSpan) -> Optional[Pointer[Flag, origin_of(self.flags)]]:
+    def lookup(ref self, name: StringSpan) -> Optional[Pointer[Flag, origin_of(self.flags)]]:
         """Returns an mutable or immutable Pointer to a Flag with the given name.
         Mutable if FlagSet is mutable, immutable if FlagSet is immutable.
 
@@ -384,7 +379,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
 
         return None
 
-    def lookup[T: AnyType](ref self, name: ImmStringSpan) -> Optional[Pointer[Flag, origin_of(self.flags)]]:
+    def lookup[T: AnyType](ref self, name: StringSpan) -> Optional[Pointer[Flag, origin_of(self.flags)]]:
         """Returns an mutable or immutable Pointer to a Flag with the given name.
         Mutable if FlagSet is mutable, immutable if FlagSet is immutable.
 
@@ -405,7 +400,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
 
         return None
 
-    def lookup_shorthand(ref self, name: ImmStringSpan) -> Optional[Pointer[Flag, origin_of(self.flags)]]:
+    def lookup_shorthand(ref self, name: StringSpan) -> Optional[Pointer[Flag, origin_of(self.flags)]]:
         """Returns an mutable or immutable Pointer to a Flag with the given name.
         Mutable if FlagSet is mutable, immutable if FlagSet is immutable.
 
@@ -421,7 +416,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
 
         return None
 
-    def lookup_shorthand[T: AnyType](ref self, name: ImmStringSpan) -> Optional[Pointer[Flag, origin_of(self.flags)]]:
+    def lookup_shorthand[T: AnyType](ref self, name: StringSpan) -> Optional[Pointer[Flag, origin_of(self.flags)]]:
         """Returns an mutable or immutable Pointer to a Flag with the given name.
         Mutable if FlagSet is mutable, immutable if FlagSet is immutable.
 
@@ -442,7 +437,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
 
         return None
 
-    def lookup_name(self, shorthand: ImmStringSpan) -> Optional[String]:
+    def lookup_name(self, shorthand: StringSpan) -> Optional[String]:
         """Returns the name of a flag given its shorthand.
 
         Args:
@@ -509,13 +504,9 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
 
             # If flag.changed = True, then it had a value set on it.
             try:
-                group_status[group][flag.name] = flag.changed and not (
-                    command_line_only and flag.from_environment
-                )
+                group_status[group][flag.name] = flag.changed and not (command_line_only and flag.from_environment)
             except e:
-                raise Error(
-                    t"Failed to check the {annotation} group containing `--{flag.name}`: ", e
-                )
+                raise Error(t"Failed to check the {annotation} group containing `--{flag.name}`: ", e)
 
     def validate_flag_groups(self) raises -> None:
         """Validates the status of flag groups.
@@ -553,7 +544,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
         validate_one_required_flag_group(one_required_group_status)
         validate_mutually_exclusive_flag_group(mutually_exclusive_group_status)
 
-    def get[T: AnyType](self, name: ImmStringSpan) raises -> Optional[T]:
+    def get[T: AnyType](self, name: StringSpan) raises -> Optional[T]:
         """Returns the value of a flag as a `T`. If it isn't set, then return the default value.
 
         Parameters:
@@ -588,7 +579,7 @@ struct FlagSet(Boolable, Copyable, Sized, Writable, Iterable):
             return T.from_value(found.default.value())
         return None
 
-    def require[T: AnyType](self, name: ImmStringSpan) raises -> T:
+    def require[T: AnyType](self, name: StringSpan) raises -> T:
         """Returns the value of a flag as a `T`, raising where `get` would return `None`.
 
         ```mojo

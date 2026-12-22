@@ -1,7 +1,7 @@
 from prism._flag_set import FlagSet
+from prism._util import UNKNOWN_FLAG_ERROR
 from prism.flag import Flag
 from prism.opt_type import OptType
-from prism._util import UNKNOWN_FLAG_ERROR
 
 
 def _is_negative_number(argument: StringSpan) -> Bool:
@@ -100,7 +100,7 @@ def _longest_shorthand(
 struct ParseFlagResult[arg_origin: ImmOrigin](Movable, Writable):
     """Result of parsing a flag."""
 
-    var name: ImmStringSpan[Self.arg_origin]
+    var name: StringSpan[Self.arg_origin]
     """The name of the flag."""
     var index: Int
     """The index of the flag in the `FlagSet` it was parsed against."""
@@ -141,7 +141,9 @@ struct FlagParser[origin: ImmOrigin](Writable):
         self.index = 0
         self.arguments = arguments
 
-    def parse_flag[arg_origin: ImmOrigin, //](self, argument: ImmStringSpan[arg_origin], flags: FlagSet) raises -> ParseFlagResult[arg_origin]:
+    def parse_flag[
+        arg_origin: ImmOrigin, //
+    ](self, argument: StringSpan[arg_origin], flags: FlagSet) raises -> ParseFlagResult[arg_origin]:
         """Parses a flag and returns the name, value, and the index to increment by.
 
         Args:
@@ -158,15 +160,14 @@ struct FlagParser[origin: ImmOrigin](Writable):
         # the value without scanning again.
 
         # Flag with value set like "--flag=<value>"
-        var sep_index = argument.find("=")
-        if sep_index != -1:
+        if case .some(sep_index) = argument.find("="):
             var name_slice = argument[byte=2:sep_index]
             var index = flags._index(name_slice)
             if index == -1:
                 raise Error(UNKNOWN_FLAG_ERROR, name_slice)
 
             return ParseFlagResult(
-                name=name_slice, index=index, value=String(argument[byte=sep_index + 1 :]), increment=1
+                name=name_slice, index=index, value=String(argument[byte = sep_index + 1 :]), increment=1
             )
 
         # Flag with value set like "--flag <value>"

@@ -1,6 +1,4 @@
-from std import os, testing
-from prism import FlagSet
-from prism.flag import Annotation, Flag
+from harness import run_suite
 from prism._flag_group import (
     extract_keys,
     get_set_flags,
@@ -8,7 +6,11 @@ from prism._flag_group import (
     validate_one_required_flag_group,
     validate_required_flag_group,
 )
+from prism.flag import Annotation, Flag
+from std import os, testing
 from std.testing import TestSuite
+
+from prism import FlagSet
 
 
 def make_test_data(required: Bool, alternative: Bool) -> Dict[String, Dict[String, Bool]]:
@@ -126,4 +128,4 @@ def test_exclusive_flags_on_command_line_still_conflict() raises -> None:
 
 
 def main() raises:
-    TestSuite.discover_tests[__functions_in_module()]().run()
+    run_suite(TestSuite.discover_tests[__functions_in_module()]())
