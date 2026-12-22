@@ -12,7 +12,7 @@ preview = ["pixi-build"]
 
 [tasks]
 tests = "sh -c 'status=0; for f in test/test_*.mojo; do echo \"== $f\"; mojo -D ASSERT=all -I . \"$f\" || status=1; done; exit $status'"
-examples = "python3 utils/examples.py"
+examples = "python3 scripts/examples.py"
 test_readme_examples = "sh -c 'mkdir -p build && mojo build scripts/test_readme_examples.mojo -o build/test_readme_examples && ./build/test_readme_examples'"
 
 # Linting and Formatting
