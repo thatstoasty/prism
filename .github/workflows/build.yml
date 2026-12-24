@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
+      actions: write
 
     steps:
       - name: Checkout repo
@@ -52,3 +53,9 @@ jobs:
           tag_name: ${{ steps.version.outputs.tag }}
           name: ${{ steps.version.outputs.tag }}
           generate_release_notes: true
+
+      - name: Trigger publish
+        if: steps.check_tag.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run publish.yml --ref "${{ steps.version.outputs.tag }}"
